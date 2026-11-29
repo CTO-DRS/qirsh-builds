@@ -36,7 +36,7 @@
 1. `actions/checkout` على `CTO-DRS/qirsh` بسرّ `PRIVATE_REPO_TOKEN` (رمز بامتياز قراءة فقط
    مُنصح به عند تغييره).
 2. إعداد Flutter 3.47.7 ثم: `flutter analyze` و`flutter test` و`flutter build web --release`
-   و`flutter build apk --release --split-per-abi` — أي أن كل إصدار يخرج من كود اجتاز 541
+   و`flutter build apk --release --split-per-abi` — أي أن كل إصدار يخرج من كود اجتاز 542
    اختباراً وتحليلاً نظيفاً في نفس التشغيل.
 3. رفع المكونات كـartifacts، وعند دفع وسم `v*` ينشئ Release ويُرفق الملفات إليه.
 
@@ -53,7 +53,7 @@
 | | |
 | --- | --- |
 | Flutter / Dart | 3.47.7 / 3.13.5 |
-| الاختبارات | 541 ناجحاً في 52 ملفاً (انظر `docs/TEST_REPORT.md` في المستودع الخاص) |
+| الاختبارات | 542 ناجحاً في 52 ملفاً (انظر `docs/TEST_REPORT.md` في المستودع الخاص) |
 | `flutter analyze` | No issues found |
 | مصدر بناء الويب المنشور | تشغيل فعلي محلي بنفس الأوامر أعلاه |
 | تاريخ البناء المنشور | 2026-11-30 |
@@ -70,7 +70,7 @@ git clone https://github.com/CTO-DRS/qirsh.git   # مستودع خاص — يح�
 cd qirsh
 flutter pub get && flutter gen-l10n
 flutter analyze
-flutter test                                     # المتوقع: 541 ناجحاً
+flutter test                                     # المتوقع: 542 ناجحاً
 flutter build web --release                      # أو --base-href=/qirsh-builds/ للنشر هنا
 flutter build apk --release --split-per-abi      # يحتاج Android SDK
 ```
