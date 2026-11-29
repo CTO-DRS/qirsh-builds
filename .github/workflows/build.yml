@@ -43,7 +43,7 @@ jobs:
           flutter gen-l10n
           flutter analyze
 
-      - name: Test (542 expected — a release never ships from red tests)
+      - name: Test (565 expected — a release never ships from red tests)
         working-directory: qirsh
         run: flutter test
 
@@ -91,6 +91,6 @@ jobs:
           gh release create "${GITHUB_REF_NAME}" \
             --repo "$GITHUB_REPOSITORY" \
             --title "قرش ${GITHUB_REF_NAME}" \
-            --notes "Built by CI from the private source at tag ${GITHUB_REF_NAME}: analyze clean, 542 tests passing before this build. Assets: qirsh-web.zip (host it anywhere) and split-per-abi release APKs. Demo build — no real money movement." \
+            --notes "Built by CI from the private source at tag ${GITHUB_REF_NAME}: analyze clean, 565 tests passing before this build. Assets: qirsh-web.zip (host it anywhere) and split-per-abi release APKs. Demo build — no real money movement." \
             dist/* \
           || gh release upload "${GITHUB_REF_NAME}" dist/* --repo "$GITHUB_REPOSITORY" --clobber
