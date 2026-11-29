@@ -17,7 +17,7 @@
 | الشيء | أين | ما هو |
 | --- | --- | --- |
 | التطبيق يعمل مباشرة في المتصفح | صفحة GitHub Pages | بناء ويب release حقيقي (من تشغيل فعلي) |
-| حزم جاهزة للتحميل | تبويب Releases | ZIP للويب، وإصدار v1.1.0 |
+| حزم جاهزة للتحميل | تبويب Releases | ZIP للويب، وإصدار v1.3.0 |
 | ملفات CI | `.github/workflows/` | تبني المستودع الخاص وتنتج المكونات آلياً |
 
 **الرابط المباشر:** `https://cto-drs.github.io/qirsh-builds/`
@@ -36,7 +36,7 @@
 1. `actions/checkout` على `CTO-DRS/qirsh` بسرّ `PRIVATE_REPO_TOKEN` (رمز بامتياز قراءة فقط
    مُنصح به عند تغييره).
 2. إعداد Flutter 3.47.7 ثم: `flutter analyze` و`flutter test` و`flutter build web --release`
-   و`flutter build apk --release --split-per-abi` — أي أن كل إصدار يخرج من كود اجتاز 511
+   و`flutter build apk --release --split-per-abi` — أي أن كل إصدار يخرج من كود اجتاز 541
    اختباراً وتحليلاً نظيفاً في نفس التشغيل.
 3. رفع المكونات كـartifacts، وعند دفع وسم `v*` ينشئ Release ويُرفق الملفات إليه.
 
@@ -53,10 +53,10 @@
 | | |
 | --- | --- |
 | Flutter / Dart | 3.47.7 / 3.13.5 |
-| الاختبارات | 511 ناجحاً في 45 ملفاً (انظر `docs/TEST_REPORT.md` في المستودع الخاص) |
+| الاختبارات | 541 ناجحاً في 52 ملفاً (انظر `docs/TEST_REPORT.md` في المستودع الخاص) |
 | `flutter analyze` | No issues found |
 | مصدر بناء الويب المنشور | تشغيل فعلي محلي بنفس الأوامر أعلاه |
-| تاريخ البناء المنشور | 2026-11-29 |
+| تاريخ البناء المنشور | 2026-11-30 |
 
 **ملاحظة عن CI:** فشل دفع في حساب GitHub يمنع بدء مهام Actions على المستودعات **الخاصة** فقط —
 هذا المستودع العام يعمل مجاناً ومُتحقَّق منه بتشغيل فعلي (المفصّل في `docs/CI.md` بالمستودع
@@ -70,7 +70,7 @@ git clone https://github.com/CTO-DRS/qirsh.git   # مستودع خاص — يح�
 cd qirsh
 flutter pub get && flutter gen-l10n
 flutter analyze
-flutter test                                     # المتوقع: 511 ناجحاً
+flutter test                                     # المتوقع: 541 ناجحاً
 flutter build web --release                      # أو --base-href=/qirsh-builds/ للنشر هنا
 flutter build apk --release --split-per-abi      # يحتاج Android SDK
 ```
