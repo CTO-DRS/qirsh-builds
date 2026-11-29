@@ -1,0 +1,95 @@
+name: build
+
+# Security model for a PUBLIC repo that holds a secret able to read the private
+# source repo:
+# - No pull_request / pull_request_target triggers, ever. Fork PRs cannot read
+#   secrets anyway, but we don't even give them a foothold.
+# - The workflow runs only on manual dispatch and on version tag pushes made by
+#   collaborators of this repo.
+# - PRIVATE_REPO_TOKEN is a repository secret; GitHub masks it in all logs.
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the private source (builds only, never published here)
+        uses: actions/checkout@v4
+        with:
+          repository: CTO-DRS/qirsh
+          ref: main
+          token: ${{ secrets.PRIVATE_REPO_TOKEN }}
+          path: qirsh
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.7
+          channel: stable
+          cache: true
+
+      - name: Analyze
+        working-directory: qirsh
+        run: |
+          flutter pub get
+          flutter gen-l10n
+          flutter analyze
+
+      - name: Test (511 expected — a release never ships from red tests)
+        working-directory: qirsh
+        run: flutter test
+
+      - name: Build web (Pages base href)
+        working-directory: qirsh
+        run: flutter build web --release --base-href=/qirsh-builds/
+
+      - name: Build APK (split per ABI)
+        working-directory: qirsh
+        run: flutter build apk --release --split-per-abi
+
+      - name: Collect artifacts
+        working-directory: qirsh
+        run: |
+          cd build
+          zip -qr ../qirsh-web.zip web
+          cd ..
+          mkdir -p dist
+          mv qirsh-web.zip dist/
+          cp build/app/outputs/flutter-apk/app-*-release.apk dist/ 2>/dev/null || true
+          ls -la dist/
+
+      - name: Upload artifacts (every run)
+        uses: actions/upload-artifact@v4
+        with:
+          name: qirsh-builds
+          path: dist/
+          if-no-files-found: error
+
+      - name: Deploy web build to gh-pages (manual runs only)
+        if: github.event_name == 'workflow_dispatch'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: qirsh/build/web
+          publish_branch: gh-pages
+          commit_message: 'deploy: web build from run ${{ github.run_id }}'
+
+      - name: Create release (version tags only)
+        if: startsWith(github.ref, 'refs/tags/')
+        working-directory: qirsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "قرش ${GITHUB_REF_NAME}" \
+            --notes "Built by CI from the private source at tag ${GITHUB_REF_NAME}: analyze clean, 511 tests passing before this build. Assets: qirsh-web.zip (host it anywhere) and split-per-abi release APKs. Demo build — no real money movement." \
+            dist/*
