@@ -53,7 +53,22 @@ jobs:
 
       - name: Build APK (split per ABI)
         working-directory: qirsh
-        run: flutter build apk --release --split-per-abi
+        # The sqlite3 build hook downloads its prebuilt engine from GitHub's
+        # release CDN, which intermittently serves "618 jwt:expired" on the
+        # same file it served fine minutes earlier. A release never ships on a
+        # guess: retry the whole build a few times before admitting failure.
+        run: |
+          set +e
+          for i in 1 2 3; do
+            if flutter build apk --release --split-per-abi; then
+              echo "APK built on attempt $i"
+              exit 0
+            fi
+            echo "attempt $i failed (flaky sqlite3 asset CDN); retrying in 60s"
+            sleep 60
+          done
+          echo "APK build failed three times" >&2
+          exit 1
 
       - name: Collect artifacts
         working-directory: qirsh
